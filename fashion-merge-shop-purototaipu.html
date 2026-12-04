@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Fashion Merge Shop プロトタイプ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff5f8; --bg2:#ffeef5; --card:#ffffff; --card2:#fff0f6;
+    --ink:#4a2b3a; --muted:#9a6b82; --line:#ffd3e4;
+    --pink:#ff6fa5; --pink-deep:#e84d8a; --pink-soft:#ffe0ec;
+    --lav:#b79cff; --gold:#ffb62e; --mint:#5ec8b4;
+    --shadow:0 6px 20px rgba(232,77,138,.13);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#24141d; --bg2:#2e1a26; --card:#35202e; --card2:#3d2536;
+      --ink:#ffeef5; --muted:#d8a8c0; --line:#5c354c;
+      --pink:#ff7eb0; --pink-deep:#ff6fa5; --pink-soft:#4a2a3e;
+      --shadow:0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"M PLUS Rounded 1c",system-ui,-apple-system,"Hiragino Maru Gothic ProN",sans-serif;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--ink); min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:540px;margin:0 auto;padding:14px 14px 28px}
+
+  /* title */
+  .title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 10px;flex-wrap:wrap}
+  .title-row h1{font-size:20px;font-weight:800;margin:0;letter-spacing:.02em;white-space:nowrap}
+  @media (max-width:430px){ .title-row h1{font-size:17px} .stage-badge{font-size:10px;padding:4px 8px} }
+  .title-row h1 .heart{color:var(--pink-deep)}
+  .stage-badge{font-size:11px;font-weight:700;color:var(--pink-deep);background:var(--pink-soft);border:1.5px solid var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:12px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow)}
+  .stat .label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+  .stat .value{font-size:22px;font-weight:800;line-height:1.15;display:flex;align-items:baseline;gap:4px}
+  .stat .value small{font-size:13px;color:var(--muted);font-weight:700}
+  .energy-bar{height:8px;background:var(--pink-soft);border-radius:99px;overflow:hidden;margin-top:6px}
+  .energy-fill{height:100%;background:linear-gradient(90deg,#ff9ec2,var(--pink-deep));border-radius:99px;transition:width .4s}
+  .stat .sub{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+
+  /* panels */
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
+  .panel h2{font-size:13px;font-weight:800;margin:0 0 8px;letter-spacing:.04em}
+  .panel h2 span{color:var(--muted);font-weight:500;font-size:11px;margin-left:6px}
+
+  /* palette */
+  .palette{display:flex;gap:6px;flex-wrap:nowrap;justify-content:space-between}
+  .color-btn{
+    width:58px;height:58px;flex:none;border-radius:50%;border:3px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    position:relative;padding:2px;background:var(--card);overflow:hidden;
+  }
+  .color-dot{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);flex:none}
+  .color-btn .cname{font-size:8.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1;white-space:nowrap;letter-spacing:-.03em}
+  .color-btn.selected{border-color:var(--pink-deep);box-shadow:0 0 0 3px var(--pink-soft);transform:scale(1.06)}
+  .color-btn.selected .cname{color:var(--pink-deep)}
+
+  /* generators */
+  .gens{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .gen-btn{
+    border:2px solid var(--line);background:var(--card2);border-radius:16px;
+    padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:var(--ink);transition:transform .08s;
+  }
+  .gen-btn:active{transform:scale(.95)}
+  .gen-btn .g-emoji{font-size:30px;line-height:1.1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+  .gen-btn .g-name{font-size:13px;font-weight:800}
+  .gen-btn .g-cost{font-size:11px;color:var(--muted);font-weight:700}
+  .gen-btn:disabled{opacity:.45;cursor:not-allowed}
+  .gen-btn.bump{animation:bump .3s}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(.92)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){ .gen-btn.bump{animation:none} *{transition:none!important} }
+
+  /* board */
+  .board-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .board-head h2{margin:0}
+  .board-count{font-size:11px;color:var(--muted);font-weight:700}
+  .board{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
+    background:var(--card2);border:1.5px dashed var(--line);border-radius:14px;padding:6px;
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  .cell{
+    aspect-ratio:1/1;border-radius:12px;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    min-height:44px;padding:0;border:none;background:transparent;
+  }
+  .cell.open{background:var(--card);border:1.5px solid var(--line)}
+  .cell.open.empty:hover{border-color:var(--pink)}
+  .cell.open.drop-hint{outline:3px solid var(--pink);outline-offset:-3px}
+  .cell.locked{
+    background:repeating-linear-gradient(45deg,rgba(180,140,165,.14) 0 6px,rgba(180,140,165,.05) 6px 12px);
+    border:1.5px dashed var(--line);color:var(--muted);flex-direction:column;gap:0;padding:2px;
+  }
+  .cell.locked .lock{font-size:15px;line-height:1}
+  .cell.locked .cost{font-size:9px;font-weight:800;line-height:1.2;text-align:center}
+  .cell.locked.can-afford{border-color:var(--gold);color:var(--ink)}
+  .cell.locked.shake{animation:shake .3s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  .item{
+    width:100%;height:100%;border-radius:11px;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1.5px solid rgba(0,0,0,.08);overflow:hidden;cursor:grab;padding-top:10px;
+  }
+  .item .i-emoji{font-size:clamp(18px,6vw,28px);line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));pointer-events:none}
+  .item .i-lv{
+    position:absolute;top:2px;left:2px;background:var(--ink);color:#fff;
+    font-size:9px;font-weight:800;padding:1px 5px;border-radius:99px;line-height:1.4;pointer-events:none;
+  }
+  .item .i-deco{position:absolute;top:2px;right:3px;font-size:9px;line-height:1;pointer-events:none}
+  .item .i-kind{font-size:8px;font-weight:700;color:rgba(74,43,58,.65);line-height:1;margin-top:1px;pointer-events:none;text-align:center;padding:0 2px}
+  @media (prefers-color-scheme: dark){ .item .i-kind{color:rgba(255,238,245,.75)} }
+  .cell.selected .item{outline:3px solid var(--pink-deep);outline-offset:-1px;box-shadow:0 0 0 4px var(--pink-soft)}
+  .cell.just-merged .item{animation:pop .35s}
+  @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .cell.just-placed .item{animation:pop .25s}
+  .drag-ghost{
+    position:fixed;z-index:60;width:56px;height:56px;border-radius:12px;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;font-size:30px;
+    box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:.92;transform:translate(-50%,-50%);
+    border:2px solid var(--pink-deep);
+  }
+
+  /* message */
+  .msg{
+    min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:13px;font-weight:700;color:var(--pink-deep);background:var(--pink-soft);
+    border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;
+  }
+  .msg.neutral{color:var(--ink)}
+
+  /* detail */
+  .detail-empty{font-size:13px;color:var(--muted);text-align:center;padding:6px 0;font-weight:500}
+  .detail-main{display:flex;gap:12px;align-items:center}
+  .detail-thumb{
+    width:64px;height:64px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:36px;border:1.5px solid rgba(0,0,0,.08);position:relative;
+  }
+  .detail-info{flex:1;min-width:0}
+  .detail-name{font-size:16px;font-weight:800;line-height:1.3}
+  .detail-desc{font-size:12px;color:var(--muted);font-weight:500;line-height:1.5;margin-top:2px}
+  .detail-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{
+    border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:14px;font-weight:800;padding:8px 18px;min-height:44px;
+  }
+  .btn-sell{background:var(--gold);border-color:#e89b1c;color:#4a3200}
+  .btn-sell:active{transform:scale(.96)}
+  .btn-sub{background:var(--card2)}
+  .evolve-track{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+  .evolve-track .step{font-size:10px;font-weight:700;padding:4px 7px;border-radius:99px;background:var(--pink-soft);color:var(--muted);border:1px solid var(--line)}
+  .evolve-track .step.done{background:var(--pink-deep);color:#fff;border-color:var(--pink-deep)}
+  .evolve-track .step.now{outline:2px solid var(--pink-deep)}
+
+  /* howto */
+  details.howto{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 12px}
+  details.howto summary{font-size:13px;font-weight:800;padding:10px 0;cursor:pointer;min-height:44px;display:flex;align-items:center}
+  details.howto .body{font-size:13px;line-height:1.8;color:var(--ink);padding-bottom:12px}
+  details.howto .body b{color:var(--pink-deep)}
+  .price-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+  .price-table th,.price-table td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line)}
+  .price-table th{color:var(--muted);font-weight:700}
+  .reset-row{margin-top:14px;text-align:center}
+  .reset-btn{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;text-decoration:underline;min-height:44px;padding:8px 16px}
+  .foot{font-size:11px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="title-row">
+    <h1>Fashion Merge Shop <span class="heart">♥</span></h1>
+    <span class="stage-badge">第1段階：マージ盤面</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="label">⚡ エネルギー</div>
+      <div class="value"><span id="energyVal">50</span><small>/ 50</small></div>
+      <div class="energy-bar"><div class="energy-fill" id="energyFill" style="width:100%"></div></div>
+      <div class="sub" id="energySub">3秒で +1 回復</div>
+    </div>
+    <div class="stat">
+      <div class="label">💰 所持金</div>
+      <div class="value"><span id="moneyVal">0</span><small>G</small></div>
+      <div class="sub">服を売ると増えるよ</div>
+      <div class="sub" id="totalEarned">累計売上 0 G</div>
+    </div>
+  </div>
+
+  <div class="msg neutral" id="msg">色を選んで、生成機をタップしてみてね♪</div>
+
+  <section class="panel" aria-label="色パレット">
+    <h2>🎨 色パレット <span>生成する色を先に選ぶ</span></h2>
+    <div class="palette" id="palette"></div>
+  </section>
+
+  <section class="panel" aria-label="生成機">
+    <h2>✨ 生成機 <span>1回で ⚡1 消費・Lv.1が出る</span></h2>
+    <div class="gens">
+      <button class="gen-btn" data-gen="tops" type="button">
+        <span class="g-emoji">👚</span><span class="g-name">トップス</span><span class="g-cost">⚡ 1</span>
+      </button>
+      <button class="gen-btn" data-gen="bottoms" type="button">
+        <span class="g-emoji">👖</span><span class="g-name">ボトムス</span><span class="g-cost">⚡ 1</span>
+      </button>
+      <button class="gen-btn" data-gen="shoes" type="button">
+        <span class="g-emoji">👠</span><span class="g-name">シューズ</span><span class="g-cost">⚡ 1</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="マージ盤面">
+    <div class="board-head">
+      <h2>🧩 マージ盤面</h2>
+      <span class="board-count" id="boardCount"></span>
+    </div>
+    <div class="board" id="board"></div>
+    <p style="font-size:11px;color:var(--muted);margin:8px 2px 0;line-height:1.6">
+      アイテムをタップで選択 → 置きたいマスをタップで移動／マージ。ドラッグでも動かせるよ。<br>
+      🔒マスはタップでお金を使って解除（金額はマスに表示）。
+    </p>
+  </section>
+
+  <section class="panel" aria-label="選択中のアイテム">
+    <h2>👗 選択中のアイテム</h2>
+    <div id="detail"></div>
+  </section>
+
+  <details class="howto">
+    <summary>遊び方・ルール（タップで開く）</summary>
+    <div class="body">
+      <b>1.</b> パレットで色を選ぶ → 生成機を押すと、その色の <b>Lv.1 素材</b>が空きマスに出る（⚡1消費、⚡は3秒で1回復・最大50）。<br>
+      <b>2.</b> <b>同じ種類・同じ色・同じレベル</b>の2つを重ねると次のレベルに進化（全6段階）。<br>
+      <b>3.</b> <b>トップス＋ボトムス</b>は、Lv.2〜Lv.6の<b>同じレベル同士</b>で重ねると<b>ワンピース</b>に合体！色は上下そのまま引き継がれるよ。<br>
+      <b>4.</b> Lv.2以上は選択中に「売る」で売却。そのお金で🔒マスを解除して盤面を広げよう。<br>
+      <b>5.</b> 盤面がいっぱいで詰んだら、Lv.1を「お掃除」で片づけると⚡が少し戻るよ。
+      <table class="price-table">
+        <tr><th>レベル</th><th>段階</th><th>売値</th></tr>
+        <tr><td>Lv.1</td><td>布／素材</td><td>売れない（お掃除で⚡+1）</td></tr>
+        <tr><td>Lv.2</td><td>シンプル</td><td>100 G</td></tr>
+        <tr><td>Lv.3</td><td>襟付き・パフスリーブ等</td><td>250 G</td></tr>
+        <tr><td>Lv.4</td><td>フリル等</td><td>600 G</td></tr>
+        <tr><td>Lv.5</td><td>レース等</td><td>1,500 G</td></tr>
+        <tr><td>Lv.6</td><td>最終進化</td><td>4,000 G</td></tr>
+      </table>
+      <p style="margin:6px 0 0">※ ワンピースの売値は、上下それぞれの売値の合計。価格・解除費用は仮案だよ。</p>
+    </div>
+  </details>
+
+  <div class="reset-row">
+    <button class="reset-btn" id="resetBtn" type="button">最初からやり直す</button>
+  </div>
+  <p class="foot">第1段階プロトタイプ：マージ盤面のみ（お店運営・スタッフ・増築は第2段階以降）</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---------- 定数 ----------
+  var COLS = 6, ROWS = 7, N = COLS * ROWS;
+  var ENERGY_MAX = 50, REGEN_MS = 3000;
+  var PRICES = {2:100, 3:250, 4:600, 5:1500, 6:4000};
+  var LEVEL_NAMES = {1:"布／素材", 2:"シンプル", 3:"襟付き・パフ", 4:"フリル", 5:"レース", 6:"最終進化"};
+  var TYPE_INFO = {
+    tops:    {label:"トップス", emoji:"👚"},
+    bottoms: {label:"ボトムス", emoji:"👖"},
+    shoes:   {label:"シューズ", emoji:"👠"},
+    dress:   {label:"ワンピース", emoji:"👗"}
+  };
+  var COLORS = [
+    {id:"pink",     name:"ピンク",     bg:"#ffe0ec", dot:"#ff8fb8"},
+    {id:"white",    name:"ホワイト",   bg:"#f7f5f2", dot:"#ffffff"},
+    {id:"lavender", name:"ラベンダー", bg:"#ede6ff", dot:"#c5a3ff"},
+    {id:"blue",     name:"ブルー",     bg:"#e0f2ff", dot:"#7ec8ff"},
+    {id:"yellow",   name:"イエロー",   bg:"#fff6c9", dot:"#ffd94d"}
+  ];
+  function colorOf(id){ for(var i=0;i<COLORS.length;i++) if(COLORS[i].id===id) return COLORS[i]; return COLORS[0]; }
+
+  // ---------- 初期解放：中央12マス（行2〜4 × 列1〜4、0始まり） ----------
+  function isInitial(r,c){ return r>=2 && r<=4 && c>=1 && c<=4; }
+  // 解除費用：初期マスからの距離で段階付け（仮案）
+  function unlockCost(r,c){
+    var dr = r<2 ? 2-r : (r>4 ? r-4 : 0);
+    var dc = c<1 ? 1-c : (c>4 ? c-4 : 0);
+    var d = Math.max(dr,dc); // 1,2,3
+    if(d<=1) return 100;
+    if(d===2) return 300;
+    return 700;
+  }
+
+  // ---------- 状態（この画面を開いている間だけ保持） ----------
+  var state;
+  function freshState(){
+    var unlocked=[], costs=[];
+    for(var i=0;i<N;i++){
+      var r=Math.floor(i/COLS), c=i%COLS;
+      unlocked.push(isInitial(r,c));
+      costs.push(isInitial(r,c)?0:unlockCost(r,c));
+    }
+    return {
+      board: new Array(N).fill(null),
+      unlocked: unlocked, costs: costs,
+      energy: ENERGY_MAX, money: 0, totalEarned: 0,
+      color: "pink", selected: -1,
+      regenCarry: 0 // 前回チェック時刻
+    };
+  }
+  state = freshState();
+  state.regenCarry = Date.now();
+
+  // ---------- DOM ----------
+  var boardEl = document.getElementById("board");
+  var paletteEl = document.getElementById("palette");
+  var msgEl = document.getElementById("msg");
+  var detailEl = document.getElementById("detail");
+  var energyVal = document.getElementById("energyVal");
+  var energyFill = document.getElementById("energyFill");
+  var energySub = document.getElementById("energySub");
+  var moneyVal = document.getElementById("moneyVal");
+  var totalEarnedEl = document.getElementById("totalEarned");
+  var boardCountEl = document.getElementById("boardCount");
+  var lastFx = {idx:-1, kind:""}; // pop アニメ用
+
+  function setMsg(text, neutral){
+    msgEl.textContent = text;
+    msgEl.className = "msg" + (neutral ? " neutral" : "");
+  }
+
+  // ---------- アイテム表記 ----------
+  function itemName(it){
+    if(it.type==="dress"){
+      return colorOf(it.topColor).name + "×" + colorOf(it.bottomColor).name + " ワンピース Lv." + it.level;
+    }
+    return colorOf(it.color).name + " " + TYPE_INFO[it.type].label + " Lv." + it.level;
+  }
+  function itemBg(it){
+    if(it.type==="dress"){
+      return "linear-gradient(180deg," + colorOf(it.topColor).bg + " 0 50%," + colorOf(it.bottomColor).bg + " 50% 100%)";
+    }
+    return colorOf(it.color).bg;
+  }
+  function itemDeco(it){
+    if(it.level>=6) return "👑✨";
+    if(it.level===5) return "🎀";
+    if(it.level===4) return "🌸";
+    if(it.level===3) return "✿";
+    return "";
+  }
+  function sellPrice(it){
+    if(it.level<2) return 0;
+    if(it.type==="dress") return PRICES[it.level]*2;
+    return PRICES[it.level];
+  }
+  function canMerge(a,b){
+    if(!a||!b) return false;
+    // ワンピース合体：トップス＋ボトムス、同レベル、Lv2+
+    var pair = (a.type==="tops"&&b.type==="bottoms")||(a.type==="bottoms"&&b.type==="tops");
+    if(pair && a.level===b.level && a.level>=2) return "dress";
+    // 通常マージ：同種・同色・同レベル、Lv6未満
+    if(a.type===b.type && a.type!=="dress" && a.color===b.color && a.level===b.level && a.level<6) return "merge";
+    return false;
+  }
+
+  // ---------- 描画 ----------
+  function renderPalette(){
+    paletteEl.innerHTML = "";
+    COLORS.forEach(function(col){
+      var b=document.createElement("button");
+      b.type="button"; b.className="color-btn"+(state.color===col.id?" selected":"");
+      b.setAttribute("aria-label", col.name);
+      b.innerHTML = '<span class="color-dot" style="background:'+col.dot+'"></span><span class="cname">'+col.name+'</span>';
+      b.addEventListener("click", function(){
+        state.color = col.id; renderPalette();
+        setMsg(col.name + " を選んだよ。その色で生成できる♪", true);
+      });
+      paletteEl.appendChild(b);
+    });
+  }
+
+  function renderBoard(){
+    boardEl.innerHTML = "";
+    var openCount=0, itemCount=0;
+    for(var i=0;i<N;i++){
+      (function(idx){
+        var cell=document.createElement("button");
+        cell.type="button"; cell.dataset.idx=idx;
+        var it=state.board[idx];
+        if(!state.unlocked[idx]){
+          cell.className="cell locked"+(state.money>=state.costs[idx]?" can-afford":"");
+          cell.innerHTML='<span class="lock">🔒</span><span class="cost">'+state.costs[idx]+' G</span>';
+          cell.setAttribute("aria-label","ロック中 解除 "+state.costs[idx]+"G");
+        } else {
+          openCount++;
+          cell.className="cell open"+(it?"":" empty");
+          if(state.selected===idx) cell.classList.add("selected");
+          if(lastFx.idx===idx && lastFx.kind) cell.classList.add(lastFx.kind);
+          if(it){
+            itemCount++;
+            var div=document.createElement("div");
+            div.className="item"; div.style.background=itemBg(it);
+            div.innerHTML =
+              '<span class="i-lv">Lv.'+it.level+'</span>' +
+              (itemDeco(it)?'<span class="i-deco">'+itemDeco(it)+'</span>':'') +
+              '<span class="i-emoji">'+TYPE_INFO[it.type].emoji+'</span>' +
+              '<span class="i-kind">'+LEVEL_NAMES[it.level]+'</span>';
+            cell.appendChild(div);
+            cell.setAttribute("aria-label", itemName(it));
+          }
+        }
+        cell.addEventListener("click", function(){ onCellTap(idx); });
+        boardEl.appendChild(cell);
+      })(i);
+    }
+    boardCountEl.textContent = "解放 " + openCount + " / " + N + " マス・アイテム " + itemCount;
+    lastFx = {idx:-1, kind:""};
+  }
+
+  function renderStats(){
+    energyVal.textContent = state.energy;
+    energyFill.style.width = (state.energy/ENERGY_MAX*100) + "%";
+    moneyVal.textContent = state.money.toLocaleString();
+    totalEarnedEl.textContent = "累計売上 " + state.totalEarned.toLocaleString() + " G";
+    document.querySelectorAll(".gen-btn").forEach(function(b){
+      b.disabled = state.energy < 1;
+    });
+  }
+
+  function renderDetail(){
+    var idx = state.selected, it = idx>=0 ? state.board[idx] : null;
+    if(!it){
+      detailEl.innerHTML = '<div class="detail-empty">盤面のアイテムをタップすると、ここに詳細が出るよ</div>';
+      return;
+    }
+    var price = sellPrice(it);
+    var html = '<div class="detail-main">' +
+      '<div class="detail-thumb" style="background:'+itemBg(it)+'">'+TYPE_INFO[it.type].emoji+'</div>' +
+      '<div class="detail-info">' +
+        '<div class="detail-name">'+itemName(it)+'</div>' +
+        '<div class="detail-desc">段階：'+LEVEL_NAMES[it.level]+
+          (it.type==="dress" ? '<br>トップス（'+colorOf(it.topColor).name+'）＋ボトムス（'+colorOf(it.bottomColor).name+'）の合体アイテム' : '<br>色：'+colorOf(it.color).name+'／種類：'+TYPE_INFO[it.type].label) +
+        '</div>' +
+      '</div></div>';
+
+    // 進化トラック
+    html += '<div class="evolve-track">';
+    for(var lv=1; lv<=6; lv++){
+      html += '<span class="step'+(lv<it.level?" done":"")+(lv===it.level?" now":"")+'">Lv.'+lv+' '+LEVEL_NAMES[lv]+'</span>';
+    }
+    html += '</div>';
+
+    html += '<div class="detail-actions">';
+    if(it.level>=2){
+      html += '<button class="btn btn-sell" id="sellBtn" type="button">💰 売る（'+price.toLocaleString()+' G）</button>';
+    } else {
+      html += '<button class="btn btn-sub" id="cleanBtn" type="button">🧹 お掃除する（⚡+1）</button>';
+    }
+    if(it.type!=="dress" && it.level<6){
+      html += '<span style="font-size:11px;color:var(--muted);font-weight:700;align-self:center">同じ種類・色・レベルの上へ重ねると進化</span>';
+    }
+    if(it.type==="tops"||it.type==="bottoms"){
+      if(it.level>=2) html += '<span style="font-size:11px;color:var(--muted);font-weight:700;align-self:center">同じLvの'+(it.type==="tops"?"ボトムス":"トップス")+'と重ねるとワンピースに合体</span>';
+    }
+    html += '</div>';
+    detailEl.innerHTML = html;
+
+    var sellBtn = document.getElementById("sellBtn");
+    if(sellBtn) sellBtn.addEventListener("click", function(){
+      state.money += price; state.totalEarned += price;
+      state.board[idx] = null; state.selected = -1;
+      setMsg(itemName(it) + " を売ったよ！ +" + price.toLocaleString() + " G 💰");
+      renderAll();
+    });
+    var cleanBtn = document.getElementById("cleanBtn");
+    if(cleanBtn) cleanBtn.addEventListener("click", function(){
+      state.board[idx] = null; state.selected = -1;
+      state.energy = Math.min(ENERGY_MAX, state.energy+1);
+      setMsg("お掃除したよ🧹 ⚡が1戻った♪", true);
+      renderAll();
+    });
+  }
+
+  function renderAll(){ renderStats(); renderBoard(); renderDetail(); }
+
+  // ---------- 操作 ----------
+  function tryUnlock(idx){
+    var cost = state.costs[idx];
+    if(state.money >= cost){
+      state.money -= cost; state.unlocked[idx] = true;
+      setMsg("マスを解放したよ🔓 盤面が広がった♪（-" + cost + " G）");
+      renderAll();
+    } else {
+      setMsg("お金が足りないよ… 解除には " + cost + " G、所持金は " + state.money + " G。Lv.2以上を売って貯めよう！", true);
+      renderAll();
+      var cell = boardEl.querySelector('[data-idx="'+idx+'"]');
+      if(cell){ cell.classList.add("shake"); setTimeout(function(){ cell.classList.remove("shake"); }, 320); }
+    }
+  }
+
+  function doMoveOrMerge(from, to){
+    if(from===to){ state.selected=-1; renderAll(); return; }
+    var a = state.board[from], b = state.board[to];
+    if(!a) return;
+    var kind = b ? canMerge(a,b) : false;
+    if(b && kind==="merge"){
+      state.board[to] = {type:a.type, color:a.color, level:a.level+1};
+      state.board[from] = null; state.selected = to;
+      lastFx = {idx:to, kind:"just-merged"};
+      setMsg("マージ成功！ " + itemName(state.board[to]) + " に進化したよ✨");
+    } else if(b && kind==="dress"){
+      var top = a.type==="tops" ? a : b;
+      var bot = a.type==="bottoms" ? a : b;
+      state.board[to] = {type:"dress", level:a.level, topColor:top.color, bottomColor:bot.color};
+      state.board[from] = null; state.selected = to;
+      lastFx = {idx:to, kind:"just-merged"};
+      setMsg("合体！ " + itemName(state.board[to]) + " ができたよ👗✨");
+    } else if(!b){
+      state.board[to] = a; state.board[from] = null; state.selected = to;
+      lastFx = {idx:to, kind:"just-placed"};
+      setMsg(itemName(a) + " を移動したよ", true);
+    } else {
+      // 重ねられない相手 → ドラッグ時は入れ替え、タップ時は選択し直し（呼び出し側で分岐済み想定）
+      state.board[to] = a; state.board[from] = b; state.selected = to;
+      setMsg("場所を入れ替えたよ", true);
+    }
+    renderAll();
+  }
+
+  function onCellTap(idx){
+    // ロックマス
+    if(!state.unlocked[idx]){ tryUnlock(idx); return; }
+    var it = state.board[idx];
+    // 選択なし
+    if(state.selected < 0){
+      if(it){ state.selected = idx; setMsg(itemName(it) + " を選択中。置きたいマスをタップしてね", true); renderAll(); }
+      return;
+    }
+    // 同じマス → 選択解除
+    if(state.selected === idx){ state.selected = -1; renderAll(); return; }
+    var sel = state.board[state.selected];
+    if(!sel){ state.selected = it ? idx : -1; renderAll(); return; }
+    // 空きマス or マージ可能 → 実行
+    if(!it || canMerge(sel, it)){ doMoveOrMerge(state.selected, idx); return; }
+    // 重ねられないアイテム → そちらを選択し直す
+    state.selected = idx;
+    setMsg(itemName(it) + " を選択し直したよ（この2つは重ねられない）", true);
+    renderAll();
+  }
+
+  // ---------- 生成 ----------
+  function generate(type, btn){
+    if(state.energy < 1){ setMsg("⚡エネルギーが足りないよ… 3秒で1ずつ回復するから少し待ってね", true); return; }
+    var empty = [];
+    for(var i=0;i<N;i++) if(state.unlocked[i] && !state.board[i]) empty.push(i);
+    if(empty.length===0){
+      setMsg("空きマスがないよ！ マージするか、売る／お掃除で空けよう", true);
+      return;
+    }
+    var idx = empty[Math.floor(Math.random()*empty.length)];
+    state.energy -= 1;
+    state.board[idx] = {type:type, color:state.color, level:1};
+    state.selected = idx;
+    lastFx = {idx:idx, kind:"just-placed"};
+    if(btn){ btn.classList.remove("bump"); void btn.offsetWidth; btn.classList.add("bump"); }
+    setMsg(colorOf(state.color).name + " の " + TYPE_INFO[type].label + " Lv.1 が出たよ♪");
+    renderAll();
+  }
+  document.querySelectorAll(".gen-btn").forEach(function(b){
+    b.addEventListener("click", function(){ generate(b.dataset.gen, b); });
+  });
+
+  // ---------- ドラッグ（ポインター） ----------
+  var drag = null;
+  boardEl.addEventListener("pointerdown", function(e){
+    var cell = e.target.closest(".cell");
+    if(!cell) return;
+    var idx = parseInt(cell.dataset.idx, 10);
+    if(!state.unlocked[idx] || !state.board[idx]) return;
+    drag = {from: idx, startX: e.clientX, startY: e.clientY, active:false, ghost:null, it: state.board[idx]};
+  });
+  window.addEventListener("pointermove", function(e){
+    if(!drag) return;
+    var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+    if(!drag.active && Math.sqrt(dx*dx+dy*dy) > 14){
+      drag.active = true;
+      var g = document.createElement("div");
+      g.className = "drag-ghost"; g.style.background = itemBg(drag.it);
+      g.textContent = TYPE_INFO[drag.it.type].emoji;
+      document.body.appendChild(g); drag.ghost = g;
+      state.selected = drag.from; renderAll();
+    }
+    if(drag.active && drag.ghost){
+      drag.ghost.style.left = e.clientX + "px";
+      drag.ghost.style.top = e.clientY + "px";
+      boardEl.querySelectorAll(".cell").forEach(function(c){ c.classList.remove("drop-hint"); });
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      var cell = el ? el.closest(".cell") : null;
+      if(cell && state.unlocked[parseInt(cell.dataset.idx,10)]) cell.classList.add("drop-hint");
+    }
+  });
+  window.addEventListener("pointerup", function(e){
+    if(!drag) return;
+    var wasActive = drag.active, from = drag.from;
+    if(drag.ghost) drag.ghost.remove();
+    boardEl.querySelectorAll(".cell").forEach(function(c){ c.classList.remove("drop-hint"); });
+    drag = null;
+    if(!wasActive) return; // 通常タップは click に任せる
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var cell = el ? el.closest(".cell") : null;
+    if(!cell) { renderAll(); return; }
+    var to = parseInt(cell.dataset.idx, 10);
+    if(!state.unlocked[to]){ renderAll(); return; }
+    if(to !== from) doMoveOrMerge(from, to); else renderAll();
+  });
+
+  // ---------- エネルギー自然回復：3秒で+1 ----------
+  setInterval(function(){
+    var now = Date.now();
+    if(state.energy >= ENERGY_MAX){ state.regenCarry = now; energySub.textContent = "満タン！生成できるよ"; return; }
+    var elapsed = now - state.regenCarry;
+    var gain = Math.floor(elapsed / REGEN_MS);
+    if(gain > 0){
+      state.energy = Math.min(ENERGY_MAX, state.energy + gain);
+      state.regenCarry += gain * REGEN_MS;
+      renderStats();
+    }
+    var remain = Math.max(0, Math.ceil((REGEN_MS - (now - state.regenCarry)) / 1000));
+    energySub.textContent = "あと " + remain + " 秒で +1 回復";
+  }, 250);
+
+  // ---------- リセット ----------
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    var keepColor = state.color;
+    state = freshState(); state.color = keepColor; state.regenCarry = Date.now();
+    lastFx = {idx:-1, kind:""};
+    setMsg("最初からになったよ。色を選んで生成してみてね♪", true);
+    renderPalette(); renderAll();
+  });
+
+  // ---------- 初期描画：チュートリアル用に少しだけ置く ----------
+  // 中央付近に同色トップスLv.1を2つ置いて、すぐマージを試せるようにする
+  (function seed(){
+    var spots = [];
+    for(var i=0;i<N;i++) if(state.unlocked[i]) spots.push(i);
+    var a = spots[4], b = spots[5];
+    state.board[a] = {type:"tops", color:"pink", level:1};
+    state.board[b] = {type:"tops", color:"pink", level:1};
+  })();
+
+  renderPalette();
+  renderAll();
+})();
+</script>
+</body>
+</html>
